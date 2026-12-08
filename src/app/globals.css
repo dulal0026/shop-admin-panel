@@ -1,26 +1,230 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ========================================
+   1. Dark Mode Configuration
+======================================== */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+
+/* ========================================
+   2. Primitive Design Tokens
+======================================== */
+
+@theme {
+
+  /* Brand Colors */
+
+  --color-brand-50: #f0fdf4;
+  --color-brand-100: #dcfce7;
+  --color-brand-200: #bbf7d0;
+  --color-brand-300: #86efac;
+  --color-brand-400: #4ade80;
+  --color-brand-500: #22c55e;
+  --color-brand-600: #16a34a;
+  --color-brand-700: #15803d;
+  --color-brand-800: #166534;
+  --color-brand-900: #14532d;
+  --color-brand-950: #052e16;
+
+
+  /* Typography */
+
+  --font-display: Georgia, serif;
+  --font-body: Arial, sans-serif;
+
+  --text-caption: 0.6875rem;
+  --text-caption--line-height: 1rem;
+
+  --text-subtitle: 1.125rem;
+  --text-subtitle--line-height: 1.75rem;
+
+  --text-heading: 2rem;
+  --text-heading--line-height: 2.5rem;
+
+  --text-display: 3.5rem;
+  --text-display--line-height: 1.1;
+
+  --font-weight-book: 450;
+  --font-weight-heavy: 850;
+
+  --tracking-heading: -0.025em;
+  --tracking-label: 0.08em;
+
+  --leading-body: 1.75;
+  --leading-heading: 1.15;
+
+
+  /* Spacing */
+
+  --spacing-sidebar: 17rem;
+  --spacing-header: 4.5rem;
+  --spacing-section: 5rem;
+  --spacing-gutter: 1.5rem;
+  --spacing-control: 2.75rem;
+
+
+  /* Border Radius */
+
+  --radius-button: 0.625rem;
+  --radius-input: 0.625rem;
+  --radius-card: 1rem;
+  --radius-modal: 1.5rem;
+
+
+  /* Shadows */
+
+  --shadow-card:
+    0 2px 8px rgb(0 0 0 / 0.06);
+
+  --shadow-card-hover:
+    0 8px 24px rgb(0 0 0 / 0.12);
+
+  --shadow-dropdown:
+    0 8px 20px rgb(0 0 0 / 0.15);
+
+  --shadow-modal:
+    0 24px 60px rgb(0 0 0 / 0.25);
+
+
+  /* Breakpoints */
+
+  --breakpoint-xs: 30rem;
+  --breakpoint-3xl: 120rem;
 }
+
+
+/* ========================================
+   3. Light Theme Semantic Tokens
+======================================== */
+
+:root {
+
+  --background: #f9fafb;
+  --foreground: #111827;
+
+  --card: #ffffff;
+  --card-foreground: #111827;
+
+  --muted: #f3f4f6;
+  --muted-foreground: #6b7280;
+
+  --border: #e5e7eb;
+  --input: #9ca3af;
+
+  --primary: var(--color-brand-700);
+  --primary-foreground: #ffffff;
+  --primary-hover: var(--color-brand-800);
+
+  --secondary: #e5e7eb;
+  --secondary-foreground: #111827;
+
+  --danger: #dc2626;
+  --danger-foreground: #ffffff;
+
+  --success: #15803d;
+  --success-foreground: #ffffff;
+
+  --warning: #facc15;
+  --warning-foreground: #422006;
+
+  --info: #1d4ed8;
+  --info-foreground: #ffffff;
+
+  --ring: #15803d;
+}
+
+
+/* ========================================
+   4. Dark Theme Semantic Tokens
+======================================== */
+
+.dark {
+
+  --background: #030712;
+  --foreground: #f9fafb;
+
+  --card: #111827;
+  --card-foreground: #f9fafb;
+
+  --muted: #1f2937;
+  --muted-foreground: #9ca3af;
+
+  --border: #374151;
+  --input: #6b7280;
+
+  --primary: var(--color-brand-500);
+  --primary-foreground: var(--color-brand-950);
+  --primary-hover: var(--color-brand-400);
+
+  --secondary: #374151;
+  --secondary-foreground: #f9fafb;
+
+  --danger: #f87171;
+  --danger-foreground: #450a0a;
+
+  --success: #4ade80;
+  --success-foreground: #052e16;
+
+  --warning: #fde047;
+  --warning-foreground: #422006;
+
+  --info: #60a5fa;
+  --info-foreground: #172554;
+
+  --ring: #4ade80;
+}
+
+
+/* ========================================
+   5. Tailwind Semantic Utilities
+======================================== */
 
 @theme inline {
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+
+  --color-ring: var(--ring);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+
+/* ========================================
+   6. Global Base Styles
+======================================== */
+
+@layer base {
+
+  body {
+    @apply bg-background text-foreground;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
 }
