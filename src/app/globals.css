@@ -62,7 +62,7 @@
   --spacing-section: 5rem;
   --spacing-gutter: 1.5rem;
   --spacing-control: 2.75rem;
-
+  --spacing-sidebar-collapsed: 5rem;
 
   /* Border Radius */
 
@@ -91,7 +91,22 @@
 
   --breakpoint-xs: 30rem;
   --breakpoint-3xl: 120rem;
+
+    /* Animation */
+
+   --animate-drawer-in: drawer-in 0.25s ease-out both;
+
+  @keyframes drawer-in {
+    from {
+      transform: translateX(-100%);
+    }
+
+    to {
+      transform: translateX(0);
+    }
+  }
 }
+
 
 
 /* ========================================

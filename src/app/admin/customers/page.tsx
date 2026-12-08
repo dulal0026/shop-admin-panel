@@ -1,13 +1,12 @@
-
 import ModulePlaceholder from
   "@/components/admin/shared/ModulePlaceholder";
 
-export default function CategoriesPage() {
+export default function CustomersPage() {
   return (
     <ModulePlaceholder
-      title="Categories"
-      description="Organize your product categories."
-      icon="▤"
+      title="Customers"
+      description="Manage customer information."
+      icon="👥"
     />
   );
 }

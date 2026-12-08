@@ -1,111 +1,105 @@
 import Link from "next/link";
+import { Sprout } from "lucide-react";
 
-import {
-  adminNavigation,
-} from "@/config/admin-navigation";
+import AdminNavigation from "./AdminNavigation";
+import { cn } from "@/lib/utils";
 
-export default function AdminSidebar() {
+interface AdminSidebarProps {
+  isCollapsed: boolean;
+}
+
+export default function AdminSidebar({
+  isCollapsed,
+}: AdminSidebarProps) {
   return (
     <aside
-      className="
-        sticky top-0
-        hidden h-dvh w-sidebar shrink-0
-        flex-col
-        border-r border-border
-        bg-card text-card-foreground
-        lg:flex
-      "
+      id="desktop-admin-sidebar"
+      className={cn(
+        "sticky top-0 hidden h-dvh shrink-0",
+        "flex-col border-r border-border",
+        "bg-card text-card-foreground",
+        "transition-[width] duration-300 ease-in-out",
+        "motion-reduce:transition-none",
+        "lg:flex",
+        isCollapsed
+          ? "w-sidebar-collapsed"
+          : "w-sidebar"
+      )}
     >
       {/* Brand */}
 
       <div
-        className="
-          flex h-header shrink-0
-          items-center
-          border-b border-border
-          px-6
-        "
+        className={cn(
+          "flex h-header shrink-0 items-center",
+          "border-b border-border",
+          isCollapsed
+            ? "justify-center px-0"
+            : "px-5"
+        )}
       >
         <Link
           href="/admin"
-          className="text-xl font-bold text-primary"
+          aria-label="Tree Shop Dashboard"
+          className="flex min-w-0 items-center gap-3"
         >
-          🌿 Tree Shop
+          <div
+            className="
+              grid size-10 shrink-0
+              place-items-center rounded-lg
+              bg-primary text-primary-foreground
+            "
+          >
+            <Sprout
+              aria-hidden="true"
+              className="size-6"
+            />
+          </div>
+
+          {!isCollapsed && (
+            <span className="truncate text-xl font-bold text-primary">
+              Tree Shop
+            </span>
+          )}
         </Link>
       </div>
 
       {/* Navigation */}
 
-      <nav
-        aria-label="Admin navigation"
-        className="min-h-0 flex-1 overflow-y-auto p-4"
-      >
-        <p
-          className="
-            mb-3 px-3 text-xs
-            font-medium uppercase
-            tracking-wider
-            text-muted-foreground
-          "
+      <AdminNavigation
+        isCollapsed={isCollapsed}
+      />
+
+      {/* Administrator */}
+
+      <div className="shrink-0 border-t border-border p-3">
+        <div
+          className={cn(
+            "flex items-center gap-3",
+            isCollapsed && "justify-center"
+          )}
         >
-          Management
-        </p>
-
-        <div className="space-y-1">
-          {adminNavigation.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="
-                flex items-center gap-3
-                rounded-button px-3 py-3
-                text-sm font-medium
-                text-muted-foreground
-                transition-colors
-                hover:bg-muted
-                hover:text-foreground
-                focus-visible:outline-2
-                focus-visible:outline-ring
-              "
-            >
-              <span
-                aria-hidden="true"
-                className="w-5 shrink-0 text-center"
-              >
-                {item.icon}
-              </span>
-
-              <span>{item.label}</span>
-            </Link>
-          ))}
-        </div>
-      </nav>
-
-      {/* Administrator profile */}
-
-      <div className="border-t border-border p-4">
-        <div className="flex items-center gap-3">
           <div
             className="
               grid size-10 shrink-0
-              place-items-center
-              rounded-full bg-primary
+              place-items-center rounded-full
+              bg-primary text-primary-foreground
               text-sm font-semibold
-              text-primary-foreground
             "
           >
             AD
           </div>
 
-          <div className="min-w-0">
-            <p className="truncate text-sm font-medium">
-              Administrator
-            </p>
+          {!isCollapsed && (
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium">
+                Administrator
+              </p>
 
-            <p className="truncate text-xs text-muted-foreground">
-              Admin Workspace
-            </p>
-          </div>
+              <p className="truncate text-xs text-muted-foreground">
+                Admin Workspace
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </aside>

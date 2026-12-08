@@ -1,5 +1,5 @@
 import ThemeSwitcher from
-  "@/components/ui/ThemeSwithcher";
+  "@/components/ui/ThemeSwitcher";
 
 export default function DashboardHeader() {
   return (
