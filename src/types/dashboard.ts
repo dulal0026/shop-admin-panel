@@ -13,3 +13,13 @@ export interface DashboardStatics {
     products: DashboardMetric
     customers: DashboardMetric
 }
+
+export interface RevenueData{
+    label: string
+    revenue: number
+}
+
+export interface CategorySales {
+    category: string
+    sales: number
+}
