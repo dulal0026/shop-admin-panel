@@ -1,7 +1,3 @@
-import Link from "next/link";
-
-import { Pencil } from "lucide-react";
-
 import { Card } from "@/components/ui/Card";
 
 import ProductImage from "./ProductImage";
@@ -10,14 +6,22 @@ import ProductStockBadge from "./ProductStockBadge";
 
 import { formatCurrency } from "@/lib/formatters";
 
-import type { Product } from "@/types/product";
+import ProductActions from "./ProductActions";
 
-interface ProductCardProps {
+import type {
+  Product,
+  ProductActionHandlers,
+} from "@/types/product";
+
+interface ProductCardProps
+  extends ProductActionHandlers {
   product: Product;
 }
 
 export default function ProductCard({
   product,
+  onDelete,
+  onToggleStatus,
 }: ProductCardProps) {
   return (
     <Card
@@ -115,31 +119,20 @@ export default function ProductCard({
 
       <div
         className="
-          flex items-center justify-end
-          border-t border-border
-          px-4 py-3
-        "
+    flex items-center justify-between
+    border-t border-border
+    px-4 py-3
+  "
       >
-        <Link
-          href={`/admin/products/${product.id}/edit`}
-          aria-label={`Edit ${product.name}`}
-          className="
-            inline-flex items-center gap-2
-            rounded-button px-3 py-2
-            text-sm font-medium text-primary
-            transition-colors
-            hover:bg-primary/10
-            focus-visible:outline-2
-            focus-visible:outline-ring
-          "
-        >
-          <Pencil
-            aria-hidden="true"
-            className="size-4"
-          />
+        <span className="text-xs text-muted-foreground">
+          Product actions
+        </span>
 
-          Edit Product
-        </Link>
+        <ProductActions
+          product={product}
+          onDelete={onDelete}
+          onToggleStatus={onToggleStatus}
+        />
       </div>
     </Card>
   );

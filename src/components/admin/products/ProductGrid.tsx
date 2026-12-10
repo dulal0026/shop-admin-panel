@@ -2,14 +2,21 @@ import { Sprout } from "lucide-react";
 
 import ProductCard from "./ProductCard";
 
-import type { Product } from "@/types/product";
+import type {
+  Product,
+  ProductActionHandlers,
+} from "@/types/product";
 
-interface ProductGridProps {
+
+interface ProductGridProps
+  extends ProductActionHandlers {
   products: Product[];
 }
 
 export default function ProductGrid({
   products,
+  onDelete,
+  onToggleStatus
 }: ProductGridProps) {
   if (products.length === 0) {
     return (
@@ -52,6 +59,8 @@ export default function ProductGrid({
         <ProductCard
           key={product.id}
           product={product}
+          onDelete={onDelete}
+          onToggleStatus={onToggleStatus}
         />
       ))}
     </div>

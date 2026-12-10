@@ -1,5 +1,11 @@
 export type ProductStatus = "active" | "inactive";
 export type ProductViewMode = "grid" | "list";
+
+export interface ProductActionHandlers {
+  onDelete: (product: Product) => void;
+  onToggleStatus: (product: Product) => void;
+}
+
 export interface Product {
   id: number;
   sku: string;

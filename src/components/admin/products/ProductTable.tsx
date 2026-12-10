@@ -18,10 +18,16 @@ import ProductStockBadge from "./ProductStockBadge";
 
 import { formatCurrency } from "@/lib/formatters";
 
-import type { Product } from "@/types/product";
 import ProductImage from "./ProductImage";
+import ProductActions from "./ProductActions";
 
-interface ProductTableProps {
+import type {
+  Product,
+  ProductActionHandlers,
+} from "@/types/product";
+
+interface ProductTableProps
+  extends ProductActionHandlers {
   products: Product[];
 }
 
@@ -36,6 +42,8 @@ const tableHeaders = [
 
 export default function ProductTable({
   products,
+  onDelete,
+  onToggleStatus
 }: ProductTableProps) {
   return (
     <Card className="min-w-0">
@@ -158,27 +166,11 @@ export default function ProductTable({
                   {/* Actions */}
 
                   <td className="px-4 py-4">
-                    <Link
-                      href={`/admin/products/${product.id}/edit`}
-                      aria-label={`Edit ${product.name}`}
-                      title={`Edit ${product.name}`}
-                      className="
-                        inline-grid size-9
-                        place-items-center
-                        rounded-button
-                        text-muted-foreground
-                        transition-colors
-                        hover:bg-muted
-                        hover:text-primary
-                        focus-visible:outline-2
-                        focus-visible:outline-ring
-                      "
-                    >
-                      <Pencil
-                        aria-hidden="true"
-                        className="size-4"
-                      />
-                    </Link>
+                    <ProductActions
+                      product={product}
+                      onDelete={onDelete}
+                      onToggleStatus={onToggleStatus}
+                    />
                   </td>
                 </tr>
               ))}
