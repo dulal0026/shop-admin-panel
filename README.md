@@ -34,6 +34,10 @@ Grid and list share product selection across pages. **Select current page** chan
 
 Dirty forms confirm **Cancel** and **Back to Products**. Refreshing or closing a dirty form uses the browser's built-in prompt, which can require prior interaction with the page. Other App Router navigation, including sidebar links and same-document browser Back and Forward, can leave the form without a prompt.
 
+## Customer directory
+
+Open `/admin/customers` to view eight fictional customer accounts. The summary runs on the server after the request arrives, so the **New This Month** count uses the current UTC month. The directory can prerender while the request-time summary streams through its own Suspense boundary.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

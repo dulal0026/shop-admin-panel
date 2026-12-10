@@ -1,12 +1,11 @@
-import ModulePlaceholder from
-  "@/components/admin/shared/ModulePlaceholder";
+import type { Metadata } from "next";
+
+import CustomersView from "@/components/admin/customers/CustomersView";
+
+export const metadata: Metadata = {
+  title: "Customers",
+};
 
 export default function CustomersPage() {
-  return (
-    <ModulePlaceholder
-      title="Customers"
-      description="Manage customer information."
-      icon="👥"
-    />
-  );
+  return <CustomersView />;
 }
