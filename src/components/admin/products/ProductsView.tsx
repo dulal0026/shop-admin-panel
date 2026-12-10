@@ -1,10 +1,10 @@
 
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import Link from "next/link";
-import { Plus, RotateCcw } from "lucide-react";
+import { Link2, Plus, RotateCcw } from "lucide-react";
 
 import PageHeader from
   "@/components/admin/shared/PageHeader";
@@ -17,7 +17,8 @@ import PageJump from "@/components/ui/PageJump";
 import PageSizeSelect from "@/components/ui/PageSizeSelect";
 import Pagination from "@/components/ui/Pagination";
 
-import { ProductCatalogLoading, ProductStorageWarning } from "./ProductCatalogFeedback";
+import { ProductStorageWarning } from "./ProductCatalogFeedback";
+import ProductCatalogSkeleton from "./ProductCatalogSkeleton";
 import ProductStats from "./ProductStats";
 import ProductTable from "./ProductTable";
 import ProductGrid from "./ProductGrid";
@@ -31,17 +32,18 @@ import ProductTableSettings from "./ProductTableSettings";
 import ProductBulkActions from "./ProductBulkActions";
 import { useProducts } from "@/context/ProductContext";
 import { useToast } from "@/context/ToastContext";
+import { useCatalogSearch } from "@/hooks/useCatalogSearch";
+import { useProductCatalogParams } from "@/hooks/useProductCatalogParams";
 import { useRowSelection } from "@/hooks/useRowSelection";
-import { defaultPagination, pageSizeOptions, paginateItems } from "@/lib/pagination";
+import { pageSizeOptions, paginateItems } from "@/lib/pagination";
+import { defaultCatalogParams, parseCatalogParams } from "@/lib/product-catalog-params";
 import {
   defaultProductFilters,
   filterProducts,
-  getCategoryFilterValue,
   getPriceFilterError,
   getProductCategories,
 } from "@/lib/product-filters";
 import { defaultProductSort, getNextProductSort, sortProducts } from "@/lib/product-sorting";
-import type { PaginationValues } from "@/types/pagination";
 import type {
   Product,
   ProductFilterValues,
@@ -67,43 +69,54 @@ export default function ProductsView() {
     resetProducts,
   } = useProducts();
   const { showToast } = useToast();
-  const [viewMode, setViewMode] = useState<ProductViewMode>("list");
+  const { catalog, updateCatalog, normalizeCatalog } = useProductCatalogParams();
+  const { filters, sort, pagination, view: viewMode, density, striped } = catalog;
+  const commitSearch = useCallback((search: string) => {
+    updateCatalog((previous) => ({
+      ...previous,
+      filters: { ...previous.filters, search },
+      pagination: { ...previous.pagination, page: 1 },
+    }), "replace");
+  }, [updateCatalog]);
+  const search = useCatalogSearch(filters.search, commitSearch);
+
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isResetOpen, setIsResetOpen] = useState(false);
-  const [filters, setFilters] = useState<ProductFilterValues>({ ...defaultProductFilters });
-  const [sort, setSort] = useState<ProductSortValues>({ ...defaultProductSort });
-  const [density, setDensity] = useState<TableDensity>("comfortable");
-  const [striped, setStriped] = useState(false);
-  const [pagination, setPagination] = useState<PaginationValues>({ ...defaultPagination });
   const [pendingDeleteIds, setPendingDeleteIds] = useState<number[]>([]);
   const selection = useRowSelection();
   const catalogHeadingRef = useRef<HTMLHeadingElement>(null);
   const restoreFocusAfterBulkDelete = useRef(false);
-  const categories = getProductCategories(products);
-
-  if (
-    isReady &&
-    filters.category !== defaultProductFilters.category &&
-    !categories.some((category) => getCategoryFilterValue(category) === filters.category)
-  ) {
-    setFilters({ ...filters, category: defaultProductFilters.category });
-    resetPage();
-    clearFilterSelection();
-  }
-
-  function resetPage() {
-    setPagination((current) => current.page === 1 ? current : { ...current, page: 1 });
-  }
+  const filterKey = JSON.stringify(filters);
+  const [selectionFilterKey, setSelectionFilterKey] = useState(filterKey);
 
   function clearFilterSelection() {
     selection.clearSelection();
     if (pendingDeleteIds.length > 0) setPendingDeleteIds([]);
+    if (selectedProduct) setSelectedProduct(null);
+  }
+
+  if (selectionFilterKey !== filterKey) {
+    setSelectionFilterKey(filterKey);
+    clearFilterSelection();
   }
 
   function handleFilterChange<K extends keyof ProductFilterValues>(key: K, value: ProductFilterValues[K]) {
-    setFilters((current) => ({ ...current, [key]: value }));
-    resetPage();
     clearFilterSelection();
+    if (key === "search") {
+      if (value) search.change(value);
+      else {
+        search.reset("");
+        commitSearch("");
+      }
+      return;
+    }
+
+    search.cancel();
+    updateCatalog((previous) => ({
+      ...previous,
+      filters: { ...previous.filters, [key]: value },
+      pagination: { ...previous.pagination, page: 1 },
+    }), key === "minPrice" || key === "maxPrice" ? "replace" : "push");
   }
 
   function handleRemoveFilter(key: keyof ProductFilterValues) {
@@ -111,28 +124,68 @@ export default function ProductsView() {
   }
 
   function handleResetFilters() {
-    setFilters({ ...defaultProductFilters });
-    resetPage();
+    search.reset("");
     clearFilterSelection();
+    updateCatalog((previous) => ({
+      ...previous,
+      filters: { ...defaultProductFilters },
+      pagination: { ...previous.pagination, page: 1 },
+    }));
   }
 
   function handleSort(key: ProductSortKey) {
-    setSort((current) => getNextProductSort(current, key));
-    resetPage();
+    handleSortChange((current) => getNextProductSort(current, key));
   }
 
-  function handleSortChange(nextSort: ProductSortValues) {
-    setSort(nextSort);
-    resetPage();
+  function handleSortChange(nextSort: ProductSortValues | ((current: ProductSortValues) => ProductSortValues)) {
+    search.cancel();
+    updateCatalog((previous) => ({
+      ...previous,
+      sort: typeof nextSort === "function" ? nextSort(previous.sort) : nextSort,
+      pagination: { ...previous.pagination, page: 1 },
+    }));
   }
 
   function handleResetSort() {
-    setSort({ ...defaultProductSort });
-    resetPage();
+    handleSortChange({ ...defaultProductSort });
   }
 
   function handlePageSizeChange(pageSize: number) {
-    if (pageSizeOptions.includes(pageSize)) setPagination({ page: 1, pageSize });
+    if (!pageSizeOptions.includes(pageSize)) return;
+    search.cancel();
+    updateCatalog((previous) => ({ ...previous, pagination: { page: 1, pageSize } }));
+  }
+
+  function handleViewChange(view: ProductViewMode) {
+    search.cancel();
+    updateCatalog((previous) => ({ ...previous, view }));
+  }
+
+  function handleDensityChange(density: TableDensity) {
+    search.cancel();
+    updateCatalog((previous) => ({ ...previous, density }));
+  }
+
+  function handleStripedChange(striped: boolean) {
+    search.cancel();
+    updateCatalog((previous) => ({ ...previous, striped }));
+  }
+
+  function handleResetView() {
+    search.reset("");
+    clearFilterSelection();
+    updateCatalog(() => defaultCatalogParams);
+  }
+
+  async function handleCopyCatalogLink() {
+    if (search.pending || search.isPending()) return;
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("Clipboard access is unavailable.");
+      await navigator.clipboard.writeText(window.location.href);
+      showToast("Catalog link copied.", "success");
+    } catch {
+      showToast("Unable to copy the catalog link.", "error");
+    }
   }
 
   function runCatalogAction(action: () => void) {
@@ -143,28 +196,34 @@ export default function ProductsView() {
     }
   }
 
-  if (!isReady) {
-    return (
-      <div className="space-y-6">
-        <PageHeader title="Products" description="Manage your product catalog." />
-        <ProductCatalogLoading />
-      </div>
-    );
-  }
-
-  const productActions = {
-    onDelete: setSelectedProduct,
-    onToggleStatus: (product: Product) => runCatalogAction(() => toggleProductStatus(product.id)),
-    onDuplicate: (product: Product) => runCatalogAction(() => duplicateProduct(product)),
-  };
   const priceError = getPriceFilterError(filters);
-  const filteredProducts = filterProducts(products, filters);
+  const filteredProducts = isReady ? filterProducts(products, filters) : [];
   const sortedProducts = sortProducts(filteredProducts, sort);
   const { items: paginatedProducts, meta: paginationMeta } = paginateItems(sortedProducts, pagination);
+  const canonicalPage = priceError ? pagination.page : paginationMeta.currentPage;
+
+  useEffect(() => {
+    if (isReady) normalizeCatalog(canonicalPage);
+  }, [isReady, normalizeCatalog, canonicalPage]);
+
+  if (!isReady) return <ProductCatalogSkeleton />;
+
+  const categories = getProductCategories(products);
+  const productActions = {
+    onDelete: (product: Product) => {
+      if (canUseSelection()) setSelectedProduct(product);
+    },
+    onToggleStatus: (product: Product) => {
+      if (canUseSelection()) runCatalogAction(() => toggleProductStatus(product.id));
+    },
+    onDuplicate: (product: Product) => {
+      if (canUseSelection()) runCatalogAction(() => duplicateProduct(product));
+    },
+  };
   const hasMatchingProducts = !priceError && paginationMeta.totalItems > 0;
   const isDefaultSort = sort.key === defaultProductSort.key && sort.direction === defaultProductSort.direction;
   const currentPageIds = paginatedProducts.map((product) => product.id);
-  const matchingProductIds = priceError ? [] : filteredProducts.map((product) => product.id);
+  const matchingProductIds = priceError || search.pending ? [] : filteredProducts.map((product) => product.id);
   const matchingIds = new Set(matchingProductIds);
 
   if ([...selection.selectedIds].some((id) => !matchingIds.has(id))) {
@@ -178,26 +237,34 @@ export default function ProductsView() {
   const pageSelection = selection.getRowSelectionState(currentPageIds);
   const matchingSelection = selection.getRowSelectionState(matchingProductIds);
   const selectedOnOtherPages = selection.selectedCount - pageSelection.selectedCount;
-  const showMatchingSelection = hasMatchingProducts && paginationMeta.totalPages > 1 &&
+  const showMatchingSelection = hasMatchingProducts && !search.pending && paginationMeta.totalPages > 1 &&
     (pageSelection.allSelected || matchingSelection.allSelected);
   const selectionHandlers = {
     selectedIds: selection.selectedIds,
-    onSelectProduct: selection.selectRow,
+    selectionDisabled: search.pending,
+    onSelectProduct: (id: number, checked: boolean) => {
+      if (canUseSelection()) selection.selectRow(id, checked);
+    },
   };
 
-  // Save the clamped page so a later catalog change can't bring back an old page request.
-  if (!priceError && pagination.page !== paginationMeta.currentPage) {
-    setPagination({ ...pagination, page: paginationMeta.currentPage });
+  function canUseSelection() {
+    if (search.pending || search.isPending()) return false;
+    const currentFilters = parseCatalogParams(new URLSearchParams(window.location.search)).filters;
+    return JSON.stringify(currentFilters) === filterKey;
   }
 
   function handlePageChange(page: number) {
     if (Number.isSafeInteger(page) && page >= 1 && page <= paginationMeta.totalPages) {
-      setPagination((current) => ({ ...current, page }));
+      search.cancel();
+      updateCatalog((previous) => ({
+        ...previous,
+        pagination: { ...previous.pagination, page },
+      }));
     }
   }
 
   function handleSelectPage(checked: boolean) {
-    selection.selectRows(currentPageIds, checked);
+    if (canUseSelection()) selection.selectRows(currentPageIds, checked);
   }
 
   function focusCatalogHeading() {
@@ -210,6 +277,7 @@ export default function ProductsView() {
   }
 
   function handleBulkStatus(status: ProductStatus) {
+    if (!canUseSelection()) return;
     const ids = [...selection.selectedIds].filter((id) => matchingIds.has(id));
     if (ids.length === 0) return;
 
@@ -220,11 +288,13 @@ export default function ProductsView() {
   }
 
   function handleBulkDeleteRequest() {
-    setPendingDeleteIds([...selection.selectedIds].filter((id) => matchingIds.has(id)));
+    if (canUseSelection()) {
+      setPendingDeleteIds([...selection.selectedIds].filter((id) => matchingIds.has(id)));
+    }
   }
 
   function handleConfirmBulkDelete() {
-    if (deletableIds.length === 0) return;
+    if (deletableIds.length === 0 || !canUseSelection()) return;
 
     runCatalogAction(() => {
       bulkDeleteProducts(deletableIds);
@@ -309,6 +379,7 @@ export default function ProductsView() {
 
       <ProductFilters
         filters={filters}
+        searchDraft={search.draft}
         categories={categories}
         onChange={handleFilterChange}
         onReset={handleResetFilters}
@@ -321,29 +392,54 @@ export default function ProductsView() {
           flex flex-wrap items-end justify-between gap-3
         "
       >
-        <h2 ref={catalogHeadingRef} tabIndex={-1} className="text-lg font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-          Product Catalog
-        </h2>
+        <div>
+          <h2 ref={catalogHeadingRef} tabIndex={-1} className="text-lg font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+            Product Catalog
+          </h2>
+          {!priceError && (
+            <p className="text-sm text-muted-foreground tabular-nums">
+              {filteredProducts.length} matching {filteredProducts.length === 1 ? "product" : "products"}
+            </p>
+          )}
+        </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <ProductSortControl sort={sort} onChange={handleSortChange} />
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <ProductSortControl
+            sort={sort}
+            onChange={handleSortChange}
+            onToggleDirection={() => handleSortChange((current) => getNextProductSort(current, current.key))}
+          />
           <Button variant="ghost" onClick={handleResetSort} disabled={isDefaultSort}>
             <RotateCcw aria-hidden="true" className="size-4" />
             Reset Sort
           </Button>
           <ProductViewToggle
             value={viewMode}
-            onChange={setViewMode}
+            onChange={handleViewChange}
           />
         </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Button variant="outline" onClick={handleResetView}>
+          <RotateCcw aria-hidden="true" className="size-4" />
+          Reset View
+        </Button>
+        <Button variant="outline" onClick={handleCopyCatalogLink} disabled={search.pending}>
+          <Link2 aria-hidden="true" className="size-4" />
+          Copy Catalog Link
+        </Button>
+        <p role="status" className="text-sm text-muted-foreground">
+          {search.pending ? "Updating search…" : ""}
+        </p>
       </div>
 
       {viewMode === "list" && (
         <ProductTableSettings
           density={density}
           striped={striped}
-          onDensityChange={setDensity}
-          onStripedChange={setStriped}
+          onDensityChange={handleDensityChange}
+          onStripedChange={handleStripedChange}
         />
       )}
 
@@ -352,6 +448,7 @@ export default function ProductsView() {
           <Checkbox
             checked={pageSelection.allSelected}
             indeterminate={pageSelection.someSelected}
+            disabled={search.pending}
             onChange={(event) => handleSelectPage(event.target.checked)}
           />
           Select current page
@@ -359,7 +456,7 @@ export default function ProductsView() {
       )}
 
       <ProductBulkActions
-        selectedCount={hasMatchingProducts ? selection.selectedCount : 0}
+        selectedCount={hasMatchingProducts && !search.pending ? selection.selectedCount : 0}
         onActivate={() => handleBulkStatus("active")}
         onDeactivate={() => handleBulkStatus("inactive")}
         onDelete={handleBulkDeleteRequest}
@@ -376,7 +473,9 @@ export default function ProductsView() {
               <Button
                 variant="ghost"
                 className="h-auto min-h-11 px-2 text-primary hover:text-primary hover:underline"
-                onClick={() => selection.selectRows(matchingProductIds, true)}
+                onClick={() => {
+                  if (canUseSelection()) selection.selectRows(matchingProductIds, true);
+                }}
               >
                 Select all {matchingProductIds.length} matching products
               </Button>
@@ -433,7 +532,7 @@ export default function ProductsView() {
         confirmLabel="Delete Product"
         cancelLabel="Cancel"
         onConfirm={() => {
-          if (selectedProduct) {
+          if (selectedProduct && canUseSelection()) {
             runCatalogAction(() => deleteProduct(selectedProduct.id));
             setSelectedProduct(null);
           }
@@ -459,6 +558,7 @@ export default function ProductsView() {
         confirmLabel="Reset Catalog"
         onConfirm={() => {
           runCatalogAction(() => {
+            search.cancel();
             resetProducts();
             clearFilterSelection();
           });

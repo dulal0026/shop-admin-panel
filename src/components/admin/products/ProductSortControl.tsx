@@ -2,12 +2,12 @@ import { ArrowDown, ArrowUp } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
-import { getNextProductSort } from "@/lib/product-sorting";
 import type { ProductSortKey, ProductSortValues } from "@/types/product";
 
 interface ProductSortControlProps {
   sort: ProductSortValues;
   onChange: (sort: ProductSortValues) => void;
+  onToggleDirection: () => void;
 }
 
 const sortLabels: Record<ProductSortKey, string> = {
@@ -23,7 +23,7 @@ const sortLabels: Record<ProductSortKey, string> = {
 
 const options = Object.entries(sortLabels).map(([value, label]) => ({ value, label }));
 
-export default function ProductSortControl({ sort, onChange }: ProductSortControlProps) {
+export default function ProductSortControl({ sort, onChange, onToggleDirection }: ProductSortControlProps) {
   const isAscending = sort.direction === "asc";
   const Icon = isAscending ? ArrowUp : ArrowDown;
   const direction = isAscending ? "Ascending" : "Descending";
@@ -42,7 +42,7 @@ export default function ProductSortControl({ sort, onChange }: ProductSortContro
       <Button
         variant="outline"
         aria-label={`${direction}. Switch to ${isAscending ? "descending" : "ascending"} order`}
-        onClick={() => onChange(getNextProductSort(sort, sort.key))}
+        onClick={onToggleDirection}
       >
         <Icon aria-hidden="true" className="size-4" />
         {direction}

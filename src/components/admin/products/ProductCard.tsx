@@ -20,11 +20,13 @@ interface ProductCardProps
   extends ProductActionHandlers, Pick<ProductSelectionHandlers, "onSelectProduct"> {
   product: Product;
   isSelected: boolean;
+  selectionDisabled?: boolean;
 }
 
 export default function ProductCard({
   product,
   isSelected,
+  selectionDisabled,
   onSelectProduct,
   onDelete,
   onToggleStatus,
@@ -50,6 +52,7 @@ export default function ProductCard({
           <Checkbox
             aria-label={`Select ${product.name}`}
             checked={isSelected}
+            disabled={selectionDisabled}
             onChange={(event) => onSelectProduct(product.id, event.target.checked)}
           />
         </label>
@@ -143,6 +146,7 @@ export default function ProductCard({
 
         <ProductActions
           product={product}
+          disabled={selectionDisabled}
           onDelete={onDelete}
           onToggleStatus={onToggleStatus}
           onDuplicate={onDuplicate}

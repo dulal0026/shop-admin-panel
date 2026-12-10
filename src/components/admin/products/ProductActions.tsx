@@ -28,6 +28,7 @@ import type {
 interface ProductActionsProps
   extends ProductActionHandlers {
   product: Product;
+  disabled?: boolean;
 }
 
 interface MenuPosition {
@@ -38,6 +39,7 @@ interface MenuPosition {
 
 export default function ProductActions({
   product,
+  disabled = false,
   onDelete,
   onToggleStatus,
   onDuplicate,
@@ -54,6 +56,8 @@ export default function ProductActions({
   const menuId = useId();
 
   const isOpen = position !== null;
+
+  if (disabled && isOpen) setPosition(null);
 
   function closeMenu(restoreFocus = false) {
     setPosition(null);
@@ -208,12 +212,13 @@ export default function ProductActions({
       <button
         ref={triggerRef}
         type="button"
+        disabled={disabled}
         aria-label={`Actions for ${product.name}`}
         aria-expanded={isOpen}
         aria-controls={isOpen ? menuId : undefined}
         onClick={toggleMenu}
         className="
-          grid size-9 cursor-pointer
+          grid size-9 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50
           place-items-center rounded-button
           text-muted-foreground
           transition-colors

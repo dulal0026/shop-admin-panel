@@ -26,7 +26,9 @@ Open `/admin/products` to create, edit, duplicate, activate, deactivate, or dele
 
 **Reset Catalog** replaces the current and saved catalog with the original sample products after confirmation.
 
-The catalog filters and sorts matching products before splitting them into pages. Grid and list share the same page and page size. Refreshing the browser resets pagination to page 1 with 10 products per page. Returning from a separate create or edit route may also reset those settings if Next.js remounts the catalog view.
+The catalog filters and sorts matching products before splitting them into pages. The URL stores filters, sorting, pagination, and display preferences. Refreshing or opening a copied link restores those settings for the catalog in that browser. **Back to Products**, saving, and cancelling on the separate create or edit routes open the default catalog URL. Browser Back can return to the previous catalog URL.
+
+Search commits after 400 ms of inactivity. Changing another catalog control or using browser Back or Forward discards an uncommitted search draft. Price changes update the current history entry as you type. **Reset Filters** clears filters and returns to page 1. **Reset View** restores all presentation defaults. **Copy Catalog Link** copies the current URL after search finishes. Products are stored separately in the browser.
 
 Grid and list share product selection across pages. **Select current page** changes only the visible page, and **Select all matching products** includes the products matching the current filters at the time you select them. Changing filters, resetting the catalog, and refreshing clear selection. Returning from a separate create or edit route may also clear it if the catalog view remounts.
 

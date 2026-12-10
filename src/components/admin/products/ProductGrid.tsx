@@ -12,10 +12,12 @@ import type {
 interface ProductGridProps
   extends ProductActionHandlers, ProductSelectionHandlers {
   products: Product[];
+  selectionDisabled?: boolean;
 }
 
 export default function ProductGrid({
   products,
+  selectionDisabled,
   selectedIds,
   onSelectProduct,
   onDelete,
@@ -64,6 +66,7 @@ export default function ProductGrid({
           key={product.id}
           product={product}
           isSelected={selectedIds.has(product.id)}
+          selectionDisabled={selectionDisabled}
           onSelectProduct={onSelectProduct}
           onDelete={onDelete}
           onToggleStatus={onToggleStatus}

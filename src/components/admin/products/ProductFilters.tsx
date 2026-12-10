@@ -7,6 +7,7 @@ import Select from "@/components/ui/Select";
 import {
   defaultProductFilters,
   getActiveFilterKeys,
+  getCategoryFilterLabel,
   getCategoryFilterValue,
   getPriceFilterError,
   productStockFilterLabels,
@@ -15,6 +16,7 @@ import type { ProductFilterValues } from "@/types/product";
 
 interface ProductFiltersProps {
   filters: ProductFilterValues;
+  searchDraft: string;
   categories: readonly string[];
   onChange: <K extends keyof ProductFilterValues>(key: K, value: ProductFilterValues[K]) => void;
   onReset: () => void;
@@ -31,7 +33,7 @@ const stockOptions = Object.entries(productStockFilterLabels).map(([value, label
   label,
 }));
 
-export default function ProductFilters({ filters, categories, onChange, onReset }: ProductFiltersProps) {
+export default function ProductFilters({ filters, searchDraft, categories, onChange, onReset }: ProductFiltersProps) {
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
   const searchId = useId();
@@ -43,6 +45,12 @@ export default function ProductFilters({ filters, categories, onChange, onReset 
     { value: defaultProductFilters.category, label: "All Categories" },
     ...categories.map((category) => ({ value: getCategoryFilterValue(category), label: category })),
   ];
+  if (!categoryOptions.some(({ value }) => value === filters.category)) {
+    categoryOptions.push({
+      value: filters.category,
+      label: getCategoryFilterLabel(filters.category) || "Unavailable category",
+    });
+  }
 
   return (
     <section aria-label="Product filters" className="space-y-4 rounded-card border border-border bg-card p-4 shadow-card">
@@ -59,11 +67,11 @@ export default function ProductFilters({ filters, categories, onChange, onReset 
               type="search"
               placeholder="Name, SKU or description"
               autoComplete="off"
-              value={filters.search}
+              value={searchDraft}
               onChange={(event) => onChange("search", event.target.value)}
               className="pr-12 pl-9 motion-reduce:transition-none [&::-webkit-search-cancel-button]:hidden"
             />
-            {filters.search && (
+            {searchDraft && (
               <Button
                 size="sm"
                 variant="ghost"
@@ -150,7 +158,7 @@ export default function ProductFilters({ filters, categories, onChange, onReset 
           variant="ghost"
           size="sm"
           onClick={onReset}
-          disabled={activeCount === 0 && !filters.search && !filters.minPrice && !filters.maxPrice}
+          disabled={activeCount === 0 && !searchDraft && !filters.search && !filters.minPrice && !filters.maxPrice}
         >
           <RotateCcw aria-hidden="true" className="size-4" />
           Reset filters

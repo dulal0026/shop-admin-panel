@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
+import ProductCatalogSkeleton from "@/components/admin/products/ProductCatalogSkeleton";
 import ProductsView from
   "@/components/admin/products/ProductsView";
 
@@ -8,5 +10,9 @@ export const metadata: Metadata = {
 };
 
 export default function ProductsPage() {
-  return <ProductsView />;
+  return (
+    <Suspense fallback={<ProductCatalogSkeleton />}>
+      <ProductsView />
+    </Suspense>
+  );
 }

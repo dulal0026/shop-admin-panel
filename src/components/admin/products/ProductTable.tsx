@@ -26,6 +26,7 @@ interface ProductTableProps extends ProductActionHandlers, ProductPageSelectionH
   onSort: (key: ProductSortKey) => void;
   density: TableDensity;
   striped: boolean;
+  selectionDisabled?: boolean;
 }
 
 const sortableColumns = [
@@ -42,6 +43,7 @@ export default function ProductTable({
   onSort,
   density,
   striped,
+  selectionDisabled = false,
   selectedIds,
   onSelectProduct,
   onSelectPage,
@@ -73,7 +75,7 @@ export default function ProductTable({
                   aria-label="Select all products on this page"
                   checked={allSelected}
                   indeterminate={someSelected}
-                  disabled={products.length === 0}
+                  disabled={products.length === 0 || selectionDisabled}
                   onChange={(event) => onSelectPage(event.target.checked)}
                 />
               </label>
@@ -114,6 +116,7 @@ export default function ProductTable({
                     <Checkbox
                       aria-label={`Select ${product.name}`}
                       checked={isSelected}
+                      disabled={selectionDisabled}
                       onChange={(event) => onSelectProduct(product.id, event.target.checked)}
                     />
                   </label>
@@ -155,6 +158,7 @@ export default function ProductTable({
                   <div className="flex justify-end">
                     <ProductActions
                       product={product}
+                      disabled={selectionDisabled}
                       onDelete={onDelete}
                       onToggleStatus={onToggleStatus}
                       onDuplicate={onDuplicate}
