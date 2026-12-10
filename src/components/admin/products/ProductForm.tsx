@@ -4,6 +4,7 @@
 import {
   useState,
   type FormEvent,
+  type ReactNode,
 } from "react";
 
 import { Save } from "lucide-react";
@@ -12,6 +13,8 @@ import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Textarea from "@/components/ui/Textarea";
 import Button from "@/components/ui/Button";
+import { useToast } from "@/context/ToastContext";
+import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
 
 import {
   Card,
@@ -25,6 +28,7 @@ import ProductImageUpload from "./ProductImageUpload";
 
 import {
   initialProductFormValues,
+  normalizeSku,
   validateProduct,
   toProductFormData,
 } from "@/lib/product-validation";
@@ -39,6 +43,7 @@ interface ProductFormProps {
   initialValues?: ProductFormValues;
   submitLabel?: string;
   existingSkus?: string[];
+  renderHeader?: (confirmNavigation: () => boolean) => ReactNode;
   onSubmit: (data: ProductFormData) => void;
   onCancel: () => void;
 }
@@ -52,20 +57,24 @@ const categories = [
 ];
 
 export default function ProductForm({
-  initialValues = initialProductFormValues,
+  initialValues,
   submitLabel = "Save Product",
   existingSkus = [],
+  renderHeader,
   onSubmit,
   onCancel,
 }: ProductFormProps) {
+  const [baseline] = useState(initialValues ?? initialProductFormValues);
   const [values, setValues] =
-    useState<ProductFormValues>(initialValues);
+    useState<ProductFormValues>(baseline);
 
   const [errors, setErrors] =
     useState<ProductFormErrors>({});
 
-  const [submitError, setSubmitError] =
-    useState("");
+  const isDirty = (Object.keys(baseline) as (keyof ProductFormValues)[])
+    .some((key) => baseline[key] !== values[key]);
+  const { confirmNavigation, markSubmitted } = useUnsavedChanges(isDirty);
+  const { showToast } = useToast();
 
   function updateField<
     K extends keyof ProductFormValues
@@ -77,34 +86,33 @@ export default function ProductForm({
       ...previous,
       [field]: value,
     }));
-
     setErrors((previous) => ({
       ...previous,
       [field]: undefined,
     }));
 
-    setSubmitError("");
   }
 
   function handleSubmit(
     event: FormEvent<HTMLFormElement>
   ) {
     event.preventDefault();
+    if (initialValues && !isDirty) return;
 
     const validationErrors =
       validateProduct(values);
 
-    const normalizedSku =
-      values.sku.trim().toUpperCase();
+    const normalizedSku = normalizeSku(values.sku);
 
     if (
       normalizedSku &&
       existingSkus.some(
-        (sku) => sku.toUpperCase() === normalizedSku
+        (sku) => normalizeSku(sku) === normalizedSku
       )
     ) {
       validationErrors.sku =
         "This SKU already exists.";
+      showToast("Choose a unique SKU for this product.", "error");
     }
 
     setErrors(validationErrors);
@@ -115,12 +123,9 @@ export default function ProductForm({
 
     try {
       onSubmit(toProductFormData(values));
+      markSubmitted();
     } catch (error) {
-      setSubmitError(
-        error instanceof Error
-          ? error.message
-          : "Unable to save product."
-      );
+      showToast(error instanceof Error ? error.message : "Unable to save product.", "error");
     }
   }
 
@@ -134,7 +139,7 @@ export default function ProductForm({
     value: category,
   }));
 
-  return (
+  const form = (
     <form
       noValidate
       onSubmit={handleSubmit}
@@ -318,20 +323,6 @@ export default function ProductForm({
         </CardContent>
       </Card>
 
-      {/* Submission Error */}
-
-      {submitError && (
-        <div
-          role="alert"
-          className="
-            rounded-card border border-danger/30
-            bg-danger/10 p-4 text-sm text-danger
-          "
-        >
-          {submitError}
-        </div>
-      )}
-
       {/* Form Actions */}
 
       <div
@@ -344,12 +335,14 @@ export default function ProductForm({
         <Button
           type="button"
           variant="outline"
-          onClick={onCancel}
+          onClick={() => {
+            if (confirmNavigation()) onCancel();
+          }}
         >
           Cancel
         </Button>
 
-        <Button type="submit">
+        <Button type="submit" disabled={Boolean(initialValues) && !isDirty}>
           <Save
             aria-hidden="true"
             className="size-4"
@@ -359,5 +352,12 @@ export default function ProductForm({
         </Button>
       </div>
     </form>
+  );
+
+  return (
+    <>
+      {renderHeader?.(confirmNavigation)}
+      {form}
+    </>
   );
 }

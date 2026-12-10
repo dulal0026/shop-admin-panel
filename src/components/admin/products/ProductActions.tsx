@@ -16,6 +16,7 @@ import {
   Pencil,
   Archive,
   CircleCheck,
+  Copy,
   Trash2,
 } from "lucide-react";
 
@@ -39,6 +40,7 @@ export default function ProductActions({
   product,
   onDelete,
   onToggleStatus,
+  onDuplicate,
 }: ProductActionsProps) {
   const [position, setPosition] =
     useState<MenuPosition | null>(null);
@@ -80,7 +82,7 @@ export default function ProductActions({
       window.innerWidth - padding * 2
     );
 
-    const estimatedHeight = 152;
+    const estimatedHeight = 192;
 
     const spaceBelow =
       window.innerHeight - rect.bottom;
@@ -271,6 +273,18 @@ export default function ProductActions({
 
               Edit Product
             </Link>
+
+            <button
+              type="button"
+              onClick={() => {
+                closeMenu(true);
+                onDuplicate(product);
+              }}
+              className={itemClassName}
+            >
+              <Copy aria-hidden="true" className="size-4" />
+              Duplicate Product
+            </button>
 
             <button
               type="button"

@@ -1,10 +1,13 @@
 
 import type {
-  Product,
   ProductFormValues,
   ProductFormErrors,
   ProductFormData,
 } from "@/types/product";
+
+export function normalizeSku(sku: string) {
+  return sku.trim().toUpperCase();
+}
 
 export const initialProductFormValues: ProductFormValues = {
   name: "",
@@ -74,7 +77,7 @@ export function toProductFormData(
 ): ProductFormData {
   return {
     name: values.name.trim(),
-    sku: values.sku.trim().toUpperCase(),
+    sku: normalizeSku(values.sku),
     category: values.category,
     description: values.description.trim(),
     price: Number(values.price),
@@ -86,7 +89,7 @@ export function toProductFormData(
 }
 
 export function toProductFormValues(
-  product: Product
+  product: ProductFormData
 ): ProductFormValues {
   return {
     name: product.name,

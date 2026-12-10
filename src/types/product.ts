@@ -4,6 +4,7 @@ export type ProductViewMode = "grid" | "list";
 export interface ProductActionHandlers {
   onDelete: (product: Product) => void;
   onToggleStatus: (product: Product) => void;
+  onDuplicate: (product: Product) => void;
 }
 
 export interface Product {

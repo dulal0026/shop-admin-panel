@@ -4,19 +4,22 @@
 import { useState } from "react";
 
 import Link from "next/link";
-import { Plus, CheckCircle2, X } from "lucide-react";
+import { Plus, RotateCcw } from "lucide-react";
 
 import PageHeader from
   "@/components/admin/shared/PageHeader";
 
 import ConfirmDialog from
   "@/components/ui/ConfirmDialog";
+import Button from "@/components/ui/Button";
 
+import { ProductCatalogLoading, ProductStorageWarning } from "./ProductCatalogFeedback";
 import ProductStats from "./ProductStats";
 import ProductTable from "./ProductTable";
 import ProductGrid from "./ProductGrid";
 import ProductViewToggle from "./ProductViewToggle";
 import { useProducts } from "@/context/ProductContext";
+import { useToast } from "@/context/ToastContext";
 import type {
   Product,
   ProductViewMode,
@@ -25,60 +28,42 @@ import type {
 
 export default function ProductsView() {
 
-   const {
+  const {
     products,
+    isReady,
+    storageError,
     deleteProduct,
     toggleProductStatus,
     duplicateProduct,
+    resetProducts,
   } = useProducts();
-  const [viewMode, setViewMode] =
-  useState<ProductViewMode>("list");
+  const { showToast } = useToast();
+  const [viewMode, setViewMode] = useState<ProductViewMode>("list");
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [isResetOpen, setIsResetOpen] = useState(false);
 
-const [selectedProduct, setSelectedProduct] =
-  useState<Product | null>(null);
-
-const [message, setMessage] =
-  useState<string | null>(null);
-
-  // Open delete confirmation
-
-  function handleDeleteRequest(product: Product) {
-    setSelectedProduct(product);
+  function runCatalogAction(action: () => void) {
+    try {
+      action();
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : "Unable to change the catalog.", "error");
+    }
   }
 
-  // Confirm product deletion
-
-  function handleConfirmDelete() {
-  if (!selectedProduct) return;
-
-  deleteProduct(selectedProduct.id);
-
-  setMessage(
-    `${selectedProduct.name} deleted successfully.`
-  );
-
-  setSelectedProduct(null);
-}
-
-  // Cancel product deletion
-
-  function handleCancelDelete() {
-    setSelectedProduct(null);
+  if (!isReady) {
+    return (
+      <div className="space-y-6">
+        <PageHeader title="Products" description="Manage your product catalog." />
+        <ProductCatalogLoading />
+      </div>
+    );
   }
 
-  // Activate or deactivate product
-
-function handleToggleStatus(product: Product) {
-  toggleProductStatus(product.id);
-
-  setMessage(
-    `${product.name} ${
-      product.status === "active"
-        ? "deactivated"
-        : "activated"
-    } successfully.`
-  );
-}
+  const productActions = {
+    onDelete: setSelectedProduct,
+    onToggleStatus: (product: Product) => runCatalogAction(() => toggleProductStatus(product.id)),
+    onDuplicate: (product: Product) => runCatalogAction(() => duplicateProduct(product)),
+  };
 
   return (
     <div className="space-y-6">
@@ -86,71 +71,28 @@ function handleToggleStatus(product: Product) {
         title="Products"
         description="Manage your product catalog."
         actions={
-          <Link
-            href="/admin/products/create"
-            className="
-              inline-flex h-control
-              items-center justify-center gap-2
-              rounded-button px-4
-              bg-primary text-primary-foreground
-              text-sm font-medium
-              transition-colors
-              hover:bg-primary-hover
-              focus-visible:outline-2
-              focus-visible:outline-offset-2
-              focus-visible:outline-ring
-            "
-          >
-            <Plus
-              aria-hidden="true"
-              className="size-5"
-            />
-
-            Add Product
-          </Link>
+          <>
+            <Button variant="outline" onClick={() => setIsResetOpen(true)}>
+              <RotateCcw aria-hidden="true" className="size-4" />
+              Reset Catalog
+            </Button>
+            <Link
+              href="/admin/products/create"
+              className="
+                inline-flex h-control items-center justify-center gap-2
+                rounded-button bg-primary px-4 text-sm font-medium text-primary-foreground
+                motion-safe:transition-colors hover:bg-primary-hover
+                focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring
+              "
+            >
+              <Plus aria-hidden="true" className="size-5" />
+              Add Product
+            </Link>
+          </>
         }
       />
 
-      {/* Success message */}
-
-      {message && (
-        <div
-          role="status"
-          className="
-            flex items-center gap-3
-            rounded-card border
-            border-success/30
-            bg-success/10 p-4
-            text-success
-            motion-safe:animate-fade-in
-          "
-        >
-          <CheckCircle2
-            aria-hidden="true"
-            className="size-5 shrink-0"
-          />
-
-          <p className="flex-1 text-sm font-medium">
-            {message}
-          </p>
-
-          <button
-            type="button"
-            aria-label="Dismiss message"
-            onClick={() => setMessage(null)}
-            className="
-              grid size-8 shrink-0
-              cursor-pointer place-items-center
-              rounded-button
-              hover:bg-success/10
-              focus-visible:outline-2
-              focus-visible:outline-ring
-            "
-          >
-            <X className="size-4" />
-          </button>
-        </div>
-      )}
+      <ProductStorageWarning error={storageError} />
 
       {/* Product Statistics */}
 
@@ -186,17 +128,9 @@ function handleToggleStatus(product: Product) {
       {/* Product Grid or Table */}
 
       {viewMode === "grid" ? (
-        <ProductGrid
-          products={products}
-          onDelete={handleDeleteRequest}
-          onToggleStatus={handleToggleStatus}
-        />
+        <ProductGrid products={products} {...productActions} />
       ) : (
-        <ProductTable
-          products={products}
-          onDelete={handleDeleteRequest}
-          onToggleStatus={handleToggleStatus}
-        />
+        <ProductTable products={products} {...productActions} />
       )}
 
       {/* Delete Confirmation */}
@@ -207,7 +141,7 @@ function handleToggleStatus(product: Product) {
         description={
           `Are you sure you want to delete ` +
           `${selectedProduct?.name ?? "this product"}? ` +
-          `This action cannot be undone within this session.`
+          `This action cannot be undone.`
         }
         warning={
           selectedProduct && selectedProduct.stock > 0
@@ -216,8 +150,25 @@ function handleToggleStatus(product: Product) {
         }
         confirmLabel="Delete Product"
         cancelLabel="Cancel"
-        onConfirm={handleConfirmDelete}
-        onCancel={handleCancelDelete}
+        onConfirm={() => {
+          if (selectedProduct) {
+            runCatalogAction(() => deleteProduct(selectedProduct.id));
+            setSelectedProduct(null);
+          }
+        }}
+        onCancel={() => setSelectedProduct(null)}
+      />
+
+      <ConfirmDialog
+        isOpen={isResetOpen}
+        title="Reset Product Catalog?"
+        description="Resetting replaces your current catalog and all locally saved product data with the original sample products. This action cannot be undone."
+        confirmLabel="Reset Catalog"
+        onConfirm={() => {
+          runCatalogAction(resetProducts);
+          setIsResetOpen(false);
+        }}
+        onCancel={() => setIsResetOpen(false)}
       />
     </div>
   );

@@ -1,8 +1,6 @@
-import Link from "next/link";
 
 import {
   Sprout,
-  Pencil,
 } from "lucide-react";
 
 import {
@@ -43,7 +41,8 @@ const tableHeaders = [
 export default function ProductTable({
   products,
   onDelete,
-  onToggleStatus
+  onToggleStatus,
+  onDuplicate,
 }: ProductTableProps) {
   return (
     <Card className="min-w-0">
@@ -170,6 +169,7 @@ export default function ProductTable({
                       product={product}
                       onDelete={onDelete}
                       onToggleStatus={onToggleStatus}
+                      onDuplicate={onDuplicate}
                     />
                   </td>
                 </tr>

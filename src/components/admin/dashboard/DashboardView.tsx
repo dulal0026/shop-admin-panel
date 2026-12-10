@@ -1,6 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { Package } from "lucide-react";
+
+import StatCard from "@/components/dashboard/StatCard";
+import { useProducts } from "@/context/ProductContext";
 
 import PageHeader from
   "@/components/admin/shared/PageHeader";
@@ -31,6 +35,7 @@ import type {
 } from "@/types/dashboard";
 
 export default function DashboardView() {
+  const { products, isReady } = useProducts();
   const [selectedRange, setSelectedRange] =
     useState<DashboardDateRange>(
       DEFAULT_DATE_RANGE
@@ -56,6 +61,14 @@ export default function DashboardView() {
           />
         }
       />
+
+      <section aria-label="Live product catalog" className="max-w-sm">
+        <StatCard
+          title="Products in Local Catalog"
+          value={isReady ? products.length : "Loading…"}
+          icon={<Package className="size-5" />}
+        />
+      </section>
 
       <div
         aria-live="polite"

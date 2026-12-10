@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -12,7 +13,15 @@ interface AdminNavigationProps {
   onNavigate?: () => void;
 }
 
-export default function AdminNavigation({
+export default function AdminNavigation(props: AdminNavigationProps) {
+  return (
+    <Suspense fallback={<div aria-hidden="true" className="flex-1" />}>
+      <NavigationLinks {...props} />
+    </Suspense>
+  );
+}
+
+function NavigationLinks({
   isCollapsed = false,
   onNavigate,
 }: AdminNavigationProps) {

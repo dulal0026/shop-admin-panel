@@ -16,7 +16,8 @@ interface ProductGridProps
 export default function ProductGrid({
   products,
   onDelete,
-  onToggleStatus
+  onToggleStatus,
+  onDuplicate,
 }: ProductGridProps) {
   if (products.length === 0) {
     return (
@@ -61,6 +62,7 @@ export default function ProductGrid({
           product={product}
           onDelete={onDelete}
           onToggleStatus={onToggleStatus}
+          onDuplicate={onDuplicate}
         />
       ))}
     </div>

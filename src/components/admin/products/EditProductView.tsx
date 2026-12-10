@@ -14,6 +14,7 @@ import PageHeader from
   "@/components/admin/shared/PageHeader";
 
 import ProductForm from "./ProductForm";
+import { ProductCatalogLoading, ProductStorageWarning } from "./ProductCatalogFeedback";
 
 import { Card, CardContent } from
   "@/components/ui/Card";
@@ -49,6 +50,8 @@ export default function EditProductView({
 
   const {
     products,
+    isReady,
+    storageError,
     updateProduct,
   } = useProducts();
 
@@ -67,6 +70,15 @@ export default function EditProductView({
     router.push("/admin/products");
   }
 
+  if (!isReady) {
+    return (
+      <div className="mx-auto max-w-4xl space-y-6">
+        <PageHeader title="Edit Product" description="Manage product information." />
+        <ProductCatalogLoading />
+      </div>
+    );
+  }
+
   if (!product) {
     return (
       <div className="mx-auto max-w-4xl space-y-6">
@@ -74,6 +86,8 @@ export default function EditProductView({
           title="Edit Product"
           description="Manage product information."
         />
+
+        <ProductStorageWarning error={storageError} />
 
         <Card>
           <CardContent
@@ -136,26 +150,29 @@ export default function EditProductView({
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <PageHeader
-        title="Edit Product"
-        description={`Update product #${product.id} · ${product.sku}`}
-        actions={
-          <Link
-            href="/admin/products"
-            className={backLinkClassName}
-          >
-            <ArrowLeft
-              aria-hidden="true"
-              className="size-4"
-            />
-
-            Back to Products
-          </Link>
-        }
-      />
-
       <ProductForm
         key={product.id}
+        renderHeader={(confirmNavigation) => (
+          <>
+            <PageHeader
+              title="Edit Product"
+              description={`Update product #${product.id} · ${product.sku}`}
+              actions={
+                <Link
+                  href="/admin/products"
+                  className={backLinkClassName}
+                  onNavigate={(event) => {
+                    if (!confirmNavigation()) event.preventDefault();
+                  }}
+                >
+                  <ArrowLeft aria-hidden="true" className="size-4" />
+                  Back to Products
+                </Link>
+              }
+            />
+            <ProductStorageWarning error={storageError} />
+          </>
+        )}
         initialValues={toProductFormValues(product)}
         existingSkus={existingSkus}
         submitLabel="Update Product"

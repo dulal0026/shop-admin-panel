@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -13,6 +14,14 @@ import {
 } from "@/lib/navigation";
 
 export default function AdminBreadcrumbs() {
+  return (
+    <Suspense fallback={<div aria-hidden="true" className="h-5" />}>
+      <BreadcrumbLinks />
+    </Suspense>
+  );
+}
+
+function BreadcrumbLinks() {
   const pathname = usePathname();
 
   const breadcrumbs =

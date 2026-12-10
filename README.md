@@ -20,6 +20,14 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Product catalog
+
+Open `/admin/products` to create, edit, duplicate, activate, deactivate, or delete products. The catalog is saved in the current browser under `tree-shop-products-v1`. If storage fills up, changes remain available in the current admin session and a warning explains how to free space. Uploading smaller images helps because embedded image data counts toward the browser's storage quota. Open tabs hold separate in-memory snapshots, so editing the same catalog in multiple tabs can overwrite an earlier tab's saved changes.
+
+**Reset Catalog** replaces the current and saved catalog with the original sample products after confirmation.
+
+Dirty forms confirm **Cancel** and **Back to Products**. Refreshing or closing a dirty form uses the browser's built-in prompt, which can require prior interaction with the page. Other App Router navigation, including sidebar links and same-document browser Back and Forward, can leave the form without a prompt.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

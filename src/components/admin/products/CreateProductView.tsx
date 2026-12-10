@@ -10,6 +10,7 @@ import PageHeader from
   "@/components/admin/shared/PageHeader";
 
 import ProductForm from "./ProductForm";
+import { ProductCatalogLoading, ProductStorageWarning } from "./ProductCatalogFeedback";
 
 import { useProducts } from
   "@/context/ProductContext";
@@ -21,7 +22,7 @@ import type {
 export default function CreateProductView() {
   const router = useRouter();
 
-  const { products, addProduct } = useProducts();
+  const { products, isReady, storageError, addProduct } = useProducts();
 
   function handleSubmit(data: ProductFormData) {
     addProduct(data);
@@ -33,14 +34,17 @@ export default function CreateProductView() {
     router.push("/admin/products");
   }
 
-  return (
-    <div className="mx-auto max-w-4xl space-y-6">
+  function renderHeader(confirmNavigation?: () => boolean) {
+    return (
       <PageHeader
         title="Add Product"
         description="Create a new product in your catalog."
         actions={
           <Link
             href="/admin/products"
+            onNavigate={(event) => {
+              if (confirmNavigation && !confirmNavigation()) event.preventDefault();
+            }}
             className="
               inline-flex h-control
               items-center justify-center gap-2
@@ -61,15 +65,30 @@ export default function CreateProductView() {
           </Link>
         }
       />
+    );
+  }
 
-      <ProductForm
-        existingSkus={
-          products.map((product) => product.sku)
-        }
-        submitLabel="Save Product"
-        onSubmit={handleSubmit}
-        onCancel={handleCancel}
-      />
+  return (
+    <div className="mx-auto max-w-4xl space-y-6">
+      {!isReady ? (
+        <>
+          {renderHeader()}
+          <ProductCatalogLoading />
+        </>
+      ) : (
+        <ProductForm
+          renderHeader={(confirmNavigation) => (
+            <>
+              {renderHeader(confirmNavigation)}
+              <ProductStorageWarning error={storageError} />
+            </>
+          )}
+          existingSkus={products.map((product) => product.sku)}
+          submitLabel="Save Product"
+          onSubmit={handleSubmit}
+          onCancel={handleCancel}
+        />
+      )}
     </div>
   );
 }

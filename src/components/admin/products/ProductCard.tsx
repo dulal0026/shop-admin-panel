@@ -22,6 +22,7 @@ export default function ProductCard({
   product,
   onDelete,
   onToggleStatus,
+  onDuplicate,
 }: ProductCardProps) {
   return (
     <Card
@@ -132,6 +133,7 @@ export default function ProductCard({
           product={product}
           onDelete={onDelete}
           onToggleStatus={onToggleStatus}
+          onDuplicate={onDuplicate}
         />
       </div>
     </Card>
