@@ -20,3 +20,24 @@ export interface Product {
   createdAt: string;
   updatedAt: string;
 }
+
+export type ProductFormData = Omit<
+  Product,
+  "id" | "createdAt" | "updatedAt"
+>;
+
+export interface ProductFormValues {
+  name: string;
+  sku: string;
+  category: string;
+  description: string;
+  price: string;
+  stock: string;
+  reorderLevel: string;
+  status: Product["status"];
+  imageUrl: string;
+}
+
+export type ProductFormErrors = Partial<
+  Record<keyof ProductFormValues, string>
+>;

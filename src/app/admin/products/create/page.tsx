@@ -1,25 +1,12 @@
-import PageHeader from
-  "@/components/admin/shared/PageHeader";
+import type { Metadata } from "next";
 
-import {
-  Card,
-  CardContent,
-} from "@/components/ui/Card";
+import CreateProductView from
+  "@/components/admin/products/CreateProductView";
+
+export const metadata: Metadata = {
+  title: "Add Product",
+};
 
 export default function CreateProductPage() {
-  return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Create Product"
-        description="Add a new product to your catalog."
-      />
-
-      <Card>
-        <CardContent className="p-6">
-          Product creation form will be
-          implemented in Lesson 14.5.
-        </CardContent>
-      </Card>
-    </div>
-  );
+  return <CreateProductView />;
 }

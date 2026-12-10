@@ -16,30 +16,29 @@ import ProductStats from "./ProductStats";
 import ProductTable from "./ProductTable";
 import ProductGrid from "./ProductGrid";
 import ProductViewToggle from "./ProductViewToggle";
-
+import { useProducts } from "@/context/ProductContext";
 import type {
   Product,
   ProductViewMode,
 } from "@/types/product";
 
-interface ProductsViewProps {
-  products: Product[];
-}
 
-export default function ProductsView({
-  products: initialProducts,
-}: ProductsViewProps) {
-  const [products, setProducts] =
-    useState<Product[]>(initialProducts);
+export default function ProductsView() {
 
+   const {
+    products,
+    deleteProduct,
+    toggleProductStatus,
+    duplicateProduct,
+  } = useProducts();
   const [viewMode, setViewMode] =
-    useState<ProductViewMode>("list");
+  useState<ProductViewMode>("list");
 
-  const [selectedProduct, setSelectedProduct] =
-    useState<Product | null>(null);
+const [selectedProduct, setSelectedProduct] =
+  useState<Product | null>(null);
 
-  const [message, setMessage] =
-    useState<string | null>(null);
+const [message, setMessage] =
+  useState<string | null>(null);
 
   // Open delete confirmation
 
@@ -50,21 +49,16 @@ export default function ProductsView({
   // Confirm product deletion
 
   function handleConfirmDelete() {
-    if (!selectedProduct) return;
+  if (!selectedProduct) return;
 
-    setProducts((previousProducts) =>
-      previousProducts.filter(
-        (product) =>
-          product.id !== selectedProduct.id
-      )
-    );
+  deleteProduct(selectedProduct.id);
 
-    setMessage(
-      `${selectedProduct.name} deleted successfully.`
-    );
+  setMessage(
+    `${selectedProduct.name} deleted successfully.`
+  );
 
-    setSelectedProduct(null);
-  }
+  setSelectedProduct(null);
+}
 
   // Cancel product deletion
 
@@ -74,32 +68,17 @@ export default function ProductsView({
 
   // Activate or deactivate product
 
-  function handleToggleStatus(product: Product) {
-    const nextStatus =
+function handleToggleStatus(product: Product) {
+  toggleProductStatus(product.id);
+
+  setMessage(
+    `${product.name} ${
       product.status === "active"
-        ? "inactive"
-        : "active";
-
-    setProducts((previousProducts) =>
-      previousProducts.map((item) =>
-        item.id === product.id
-          ? {
-              ...item,
-              status: nextStatus,
-              updatedAt: new Date().toISOString(),
-            }
-          : item
-      )
-    );
-
-    setMessage(
-      `${product.name} ${
-        nextStatus === "active"
-          ? "activated"
-          : "deactivated"
-      } successfully.`
-    );
-  }
+        ? "deactivated"
+        : "activated"
+    } successfully.`
+  );
+}
 
   return (
     <div className="space-y-6">
