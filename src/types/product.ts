@@ -1,6 +1,36 @@
 export type ProductStatus = "active" | "inactive";
 export type ProductViewMode = "grid" | "list";
 
+export type SortDirection = "asc" | "desc";
+export type ProductSortKey =
+  | "name"
+  | "sku"
+  | "category"
+  | "price"
+  | "stock"
+  | "status"
+  | "createdAt"
+  | "updatedAt";
+
+export interface ProductSortValues {
+  key: ProductSortKey;
+  direction: SortDirection;
+}
+
+export type TableDensity = "comfortable" | "compact";
+
+export type ProductStockFilter = "all" | "in-stock" | "low-stock" | "out-of-stock";
+export type ProductStatusFilter = "all" | ProductStatus;
+
+export interface ProductFilterValues {
+  search: string;
+  category: string;
+  status: ProductStatusFilter;
+  stock: ProductStockFilter;
+  minPrice: string;
+  maxPrice: string;
+}
+
 export interface ProductActionHandlers {
   onDelete: (product: Product) => void;
   onToggleStatus: (product: Product) => void;

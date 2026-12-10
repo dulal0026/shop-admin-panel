@@ -1,4 +1,12 @@
-import type { Product } from "@/types/product";
+import type { Product, ProductStockFilter } from "@/types/product";
+
+export function getProductStockStatus(
+  stock: number,
+  reorderLevel: number,
+): Exclude<ProductStockFilter, "all"> {
+  if (stock === 0) return "out-of-stock";
+  return stock <= reorderLevel ? "low-stock" : "in-stock";
+}
 
 export function getProductStatistics(products: readonly Product[]) {
   const statistics = {
@@ -15,8 +23,9 @@ export function getProductStatistics(products: readonly Product[]) {
     if (product.status === "active") statistics.activeProducts++;
     else statistics.inactiveProducts++;
 
-    if (product.stock === 0) statistics.outOfStockProducts++;
-    else if (product.stock <= product.reorderLevel) statistics.lowStockProducts++;
+    const stockStatus = getProductStockStatus(product.stock, product.reorderLevel);
+    if (stockStatus === "out-of-stock") statistics.outOfStockProducts++;
+    else if (stockStatus === "low-stock") statistics.lowStockProducts++;
 
     statistics.totalAvailableStock += product.stock;
     statistics.potentialRetailValue += product.stock * product.price;

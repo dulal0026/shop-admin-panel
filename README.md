@@ -26,6 +26,8 @@ Open `/admin/products` to create, edit, duplicate, activate, deactivate, or dele
 
 **Reset Catalog** replaces the current and saved catalog with the original sample products after confirmation.
 
+The catalog filters and sorts matching products before splitting them into pages. Grid and list share the same page and page size. Refreshing the browser resets pagination to page 1 with 10 products per page. Returning from a separate create or edit route may also reset those settings if Next.js remounts the catalog view.
+
 Dirty forms confirm **Cancel** and **Back to Products**. Refreshing or closing a dirty form uses the browser's built-in prompt, which can require prior interaction with the page. Other App Router navigation, including sidebar links and same-document browser Back and Forward, can leave the form without a prompt.
 
 ## Learn More

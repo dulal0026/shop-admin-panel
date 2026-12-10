@@ -1,8 +1,10 @@
 export function formatCurrency(
-    value: number
+    value: number,
+    currencyDisplay: "code" | "symbol" = "code"
 ): string {
 
-    return `BDT${value.toLocaleString("en-BD",{
+    const prefix = currencyDisplay === "symbol" ? "৳" : "BDT";
+    return `${prefix}${value.toLocaleString("en-BD",{
         maximumFractionDigits:2
     })}`
 }
