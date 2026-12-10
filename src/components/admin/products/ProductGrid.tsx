@@ -5,16 +5,19 @@ import ProductCard from "./ProductCard";
 import type {
   Product,
   ProductActionHandlers,
+  ProductSelectionHandlers,
 } from "@/types/product";
 
 
 interface ProductGridProps
-  extends ProductActionHandlers {
+  extends ProductActionHandlers, ProductSelectionHandlers {
   products: Product[];
 }
 
 export default function ProductGrid({
   products,
+  selectedIds,
+  onSelectProduct,
   onDelete,
   onToggleStatus,
   onDuplicate,
@@ -60,6 +63,8 @@ export default function ProductGrid({
         <ProductCard
           key={product.id}
           product={product}
+          isSelected={selectedIds.has(product.id)}
+          onSelectProduct={onSelectProduct}
           onDelete={onDelete}
           onToggleStatus={onToggleStatus}
           onDuplicate={onDuplicate}

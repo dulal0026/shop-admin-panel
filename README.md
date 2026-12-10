@@ -28,6 +28,8 @@ Open `/admin/products` to create, edit, duplicate, activate, deactivate, or dele
 
 The catalog filters and sorts matching products before splitting them into pages. Grid and list share the same page and page size. Refreshing the browser resets pagination to page 1 with 10 products per page. Returning from a separate create or edit route may also reset those settings if Next.js remounts the catalog view.
 
+Grid and list share product selection across pages. **Select current page** changes only the visible page, and **Select all matching products** includes the products matching the current filters at the time you select them. Changing filters, resetting the catalog, and refreshing clear selection. Returning from a separate create or edit route may also clear it if the catalog view remounts.
+
 Dirty forms confirm **Cancel** and **Back to Products**. Refreshing or closing a dirty form uses the browser's built-in prompt, which can require prior interaction with the page. Other App Router navigation, including sidebar links and same-document browser Back and Forward, can leave the form without a prompt.
 
 ## Learn More

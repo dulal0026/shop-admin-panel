@@ -10,6 +10,7 @@ import {
 interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onAfterClose?: () => void;
   title: string;
   children: ReactNode;
 }
@@ -17,6 +18,7 @@ interface ModalProps {
 export default function Modal({
   isOpen,
   onClose,
+  onAfterClose,
   title,
   children,
 }: ModalProps) {
@@ -41,6 +43,7 @@ export default function Modal({
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
+      onClose={onAfterClose}
       onCancel={(event) => {
         event.preventDefault();
         onClose();

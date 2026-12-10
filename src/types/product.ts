@@ -37,6 +37,17 @@ export interface ProductActionHandlers {
   onDuplicate: (product: Product) => void;
 }
 
+export interface ProductSelectionHandlers {
+  selectedIds: ReadonlySet<number>;
+  onSelectProduct: (id: number, checked: boolean) => void;
+}
+
+export interface ProductPageSelectionHandlers extends ProductSelectionHandlers {
+  onSelectPage: (checked: boolean) => void;
+}
+
+export type ProductBulkAction = "activate" | "deactivate" | "delete";
+
 export interface Product {
   id: number;
   sku: string;

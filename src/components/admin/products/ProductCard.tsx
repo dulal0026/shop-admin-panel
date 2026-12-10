@@ -1,37 +1,41 @@
 import { Card } from "@/components/ui/Card";
+import Checkbox from "@/components/ui/Checkbox";
 
 import ProductImage from "./ProductImage";
 import ProductStatusBadge from "./ProductStatusBadge";
 import ProductStockBadge from "./ProductStockBadge";
 
 import { formatCurrency } from "@/lib/formatters";
+import { cn } from "@/lib/utils";
 
 import ProductActions from "./ProductActions";
 
 import type {
   Product,
   ProductActionHandlers,
+  ProductSelectionHandlers,
 } from "@/types/product";
 
 interface ProductCardProps
-  extends ProductActionHandlers {
+  extends ProductActionHandlers, Pick<ProductSelectionHandlers, "onSelectProduct"> {
   product: Product;
+  isSelected: boolean;
 }
 
 export default function ProductCard({
   product,
+  isSelected,
+  onSelectProduct,
   onDelete,
   onToggleStatus,
   onDuplicate,
 }: ProductCardProps) {
   return (
     <Card
-      className="
-        group flex h-full min-w-0 flex-col
-        overflow-hidden
-        transition-shadow duration-300
-        hover:shadow-card-hover
-      "
+      className={cn(
+        "group flex h-full min-w-0 flex-col overflow-hidden transition-shadow duration-300 hover:shadow-card-hover motion-reduce:transition-none",
+        isSelected && "ring-2 ring-primary",
+      )}
     >
       {/* Product Image */}
 
@@ -41,6 +45,14 @@ export default function ProductCard({
           alt={product.name}
           variant="card"
         />
+
+        <label className="absolute top-3 left-3 z-10 flex size-11 cursor-pointer items-center justify-center rounded-button border border-border bg-card shadow-card">
+          <Checkbox
+            aria-label={`Select ${product.name}`}
+            checked={isSelected}
+            onChange={(event) => onSelectProduct(product.id, event.target.checked)}
+          />
+        </label>
 
         <div className="absolute top-3 right-3">
           <ProductStatusBadge

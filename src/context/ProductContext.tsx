@@ -18,7 +18,7 @@ import {
   toProductFormValues,
   validateProduct,
 } from "@/lib/product-validation";
-import type { Product, ProductFormData } from "@/types/product";
+import type { Product, ProductFormData, ProductStatus } from "@/types/product";
 
 import { useToast } from "./ToastContext";
 
@@ -31,6 +31,8 @@ interface ProductContextValue {
   deleteProduct: (id: number) => void;
   toggleProductStatus: (id: number) => void;
   duplicateProduct: (product: Product) => void;
+  bulkUpdateStatus: (ids: readonly number[], status: ProductStatus) => void;
+  bulkDeleteProducts: (ids: readonly number[]) => void;
   resetProducts: () => void;
 }
 
@@ -187,6 +189,48 @@ export function ProductProvider({
     }, `${source.name} duplicated.`);
   }
 
+  function bulkUpdateStatus(ids: readonly number[], status: ProductStatus) {
+    const catalog = getCatalog();
+    const targets = new Set(ids);
+    if (targets.size === 0) return;
+
+    const updatedAt = new Date().toISOString();
+    let changedCount = 0;
+    const updatedProducts = catalog.products.map((product) => {
+      if (!targets.has(product.id) || product.status === status) return product;
+      changedCount++;
+      return { ...product, status, updatedAt };
+    });
+
+    if (changedCount === 0) {
+      showToast("No products needed a status change.", "info");
+      return;
+    }
+
+    const label = changedCount === 1 ? "product" : "products";
+    const action = status === "active" ? "activated" : "deactivated";
+    commit(
+      { products: updatedProducts, nextId: catalog.nextId },
+      `${changedCount} ${label} ${action}.`,
+    );
+  }
+
+  function bulkDeleteProducts(ids: readonly number[]) {
+    const catalog = getCatalog();
+    const targets = new Set(ids);
+    if (targets.size === 0) return;
+
+    const survivingProducts = catalog.products.filter((product) => !targets.has(product.id));
+    const deletedCount = catalog.products.length - survivingProducts.length;
+    if (deletedCount === 0) {
+      showToast("The products selected for deletion are no longer in the catalog.", "info");
+      return;
+    }
+
+    const label = deletedCount === 1 ? "product" : "products";
+    commit({ products: survivingProducts, nextId: catalog.nextId }, `${deletedCount} ${label} deleted.`);
+  }
+
   function resetProducts() {
     const { nextId } = getCatalog();
     commit({
@@ -205,6 +249,8 @@ export function ProductProvider({
       deleteProduct,
       toggleProductStatus,
       duplicateProduct,
+      bulkUpdateStatus,
+      bulkDeleteProducts,
       resetProducts,
     }}>
       {children}

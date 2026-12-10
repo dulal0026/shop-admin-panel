@@ -14,6 +14,7 @@ interface ConfirmDialogProps {
   warning?: string;
   onConfirm: () => void;
   onCancel: () => void;
+  onAfterClose?: () => void;
 }
 
 export default function ConfirmDialog({
@@ -25,12 +26,14 @@ export default function ConfirmDialog({
   warning,
   onConfirm,
   onCancel,
+  onAfterClose,
 }: ConfirmDialogProps) {
   return (
     <Modal
       isOpen={isOpen}
       title={title}
       onClose={onCancel}
+      onAfterClose={onAfterClose}
     >
       <div className="space-y-4">
         <div
