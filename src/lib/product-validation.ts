@@ -1,4 +1,6 @@
+
 import type {
+  Product,
   ProductFormValues,
   ProductFormErrors,
   ProductFormData,
@@ -80,5 +82,21 @@ export function toProductFormData(
     reorderLevel: Number(values.reorderLevel),
     status: values.status,
     imageUrl: values.imageUrl || undefined,
+  };
+}
+
+export function toProductFormValues(
+  product: Product
+): ProductFormValues {
+  return {
+    name: product.name,
+    sku: product.sku,
+    category: product.category,
+    description: product.description ?? "",
+    price: String(product.price),
+    stock: String(product.stock),
+    reorderLevel: String(product.reorderLevel),
+    status: product.status,
+    imageUrl: product.imageUrl ?? "",
   };
 }

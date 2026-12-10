@@ -13,11 +13,21 @@ import type {
   ProductFormData,
 } from "@/types/product";
 
+
 interface ProductContextValue {
   products: Product[];
+
   addProduct: (data: ProductFormData) => Product;
+
+  updateProduct: (
+    id: number,
+    data: ProductFormData
+  ) => void;
+
   deleteProduct: (id: number) => void;
+
   toggleProductStatus: (id: number) => void;
+
   duplicateProduct: (product: Product) => void;
 }
 
@@ -78,6 +88,49 @@ export function ProductProvider({
     return newProduct;
   }
 
+  function updateProduct(
+    id: number,
+    data: ProductFormData
+  ) {
+    const existingProduct = products.find(
+      (product) => product.id === id
+    );
+
+    if (!existingProduct) {
+      throw new Error("Product not found.");
+    }
+
+    const normalizedSku =
+      data.sku.trim().toUpperCase();
+
+    const skuExists = products.some(
+      (product) =>
+        product.id !== id &&
+        product.sku.trim().toUpperCase() === normalizedSku
+    );
+
+    if (skuExists) {
+      throw new Error("This SKU already exists.");
+    }
+
+    const now = new Date().toISOString();
+
+    setProducts((previous) =>
+      previous.map((product) =>
+        product.id === id
+          ? {
+            ...product,
+            ...data,
+            sku: normalizedSku,
+            id: product.id,
+            createdAt: product.createdAt,
+            updatedAt: now,
+          }
+          : product
+      )
+    );
+  }
+
   function deleteProduct(id: number) {
     setProducts((previous) =>
       previous.filter(
@@ -93,13 +146,13 @@ export function ProductProvider({
       previous.map((product) =>
         product.id === id
           ? {
-              ...product,
-              status:
-                product.status === "active"
-                  ? "inactive"
-                  : "active",
-              updatedAt: now,
-            }
+            ...product,
+            status:
+              product.status === "active"
+                ? "inactive"
+                : "active",
+            updatedAt: now,
+          }
           : product
       )
     );
@@ -129,19 +182,20 @@ export function ProductProvider({
     });
   }
 
-  return (
-    <ProductContext.Provider
-      value={{
-        products,
-        addProduct,
-        deleteProduct,
-        toggleProductStatus,
-        duplicateProduct,
-      }}
-    >
-      {children}
-    </ProductContext.Provider>
-  );
+return (
+  <ProductContext.Provider
+    value={{
+      products,
+      addProduct,
+      updateProduct,
+      deleteProduct,
+      toggleProductStatus,
+      duplicateProduct,
+    }}
+  >
+    {children}
+  </ProductContext.Provider>
+);
 }
 
 export function useProducts() {
